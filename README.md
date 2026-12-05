@@ -29,7 +29,15 @@ Full architecture details and setup instructions live in [`sgu_edgenet_steel/REA
 - **Dual-Paradigm Vision:** Logit-space Scharr-gated `EDEN-YOLO INT8` (`3.2 MB` ONNX, 2 threads, `IoMin > 0.65` nested-box suppression) + zero-loop vectorized `TinyVAD-PQD` (Diagonal Mahalanobis $O(d)$ + INT8 PQNN coreset) with contour-filled thermal XAI heatmaps to catch zero-day unseen anomalies.
 - **ExecuTorch Routing & Neuro-Symbolic LLM:** `sgu_uncertainty_xnnpack.pte` (`XnnpackPartitioner`) performs calibrated 4-state triage (`NOMINAL_PASS`, `CONFIRMED_KNOWN_DEFECT`, `CONFIRMED_DEFECT_WITH_HITL_VERIFY`, `OPEN_SET_ZERO_DAY_ANOMALY`), bypassing `Llama-3.2-1B-Instruct` in `0.0 ms` on clean strips and emitting deterministic OPC-UA PLC payloads + SQLite/CSV logs (`http://127.0.0.1:8080`).
 - **Verified Metrics (Offline Linux CPU):** `14 TP`, `2 TN`, `0.0% FPR`, `0.0% FNR`, `Precision/Recall/F1 = 1.000`, `MCC = 1.000` across 16 known, clean, and unseen samples ([`SGU_V2_EVALUATION_REPORT.md`](sgu_edgenet_steel/results/SGU_V2_EVALUATION_REPORT.md)); `35.5 FPS` batch / `37.2–44.2 FPS` live HMI; `~760–1257 ms` Llama TTFT (`1.5–2.4 s` total); `TorchAO` quantization ablation (`FP32` vs `8da8w` vs `Int8WO`) included in `src/benchmark_torchao_llama.py`.
+### Visual Verification (`SGU-EdgeNet v2.6` Live Offline HMI)
 
+**1. Nominal Pass & 0.0 ms ExecuTorch Bypass (`SGU-0024` | `no_defect_clean_1.jpg`):** `44.2 FPS` (`17.3 ms` YOLO + `5.31 ms` TinyVAD), `TinyVAD = 0.05`, `Uncertainty = 3.2%`, `Llama = 0ms | BYPASSED`, `OPC-UA = PASS_RELEASE`.
+
+![SGU-EdgeNet v2.6 Nominal Pass HMI](sgu_edgenet_steel/results/sgu_v2_6_nominal_pass.png)
+
+**2. Confirmed Critical Defect & Neuro-Symbolic Advisory (`SGU-0033` | `scratches_1.jpg`):** `37.2 FPS` (`19.5 ms` YOLO + `7.38 ms` TinyVAD), Logit-Space Gated `EDEN-YOLO 67% -> 71%`, `TinyVAD = 0.48`, `Uncertainty = 45.9%`, `Llama TTFT = 1256.6 ms` (`2.08 s` total), `OPC-UA = FLAG_MAINTENANCE`.
+
+![SGU-EdgeNet v2.6 Scratches Defect HMI](sgu_edgenet_steel/results/sgu_v2_6_scratches_defect.png)
 ## Architectural Comparison
 
 | Dimension | Application 1: PCB Defect Detection | Application 2: Steel Strip (`SGU-EdgeNet v2.6`) |
